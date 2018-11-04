@@ -23,11 +23,23 @@ A simple HTTP server is implemented for simulating the deployment environment of
 
 The server will rewrite the path of `base-href` tag to `/static-content/my-app-s/data/ui-file/` by default for convenient. The rewritten behavior can be disable by `--no-rewrite` option.
 
-With path location strategy, the expected URL to `Apples` component is http://127.0.0.1:8000/my/app/fruit/some-apples.
+The expected routed URL for component for each location strategy is (use `Apples` component as sample):
 
-With hash location strategy, the expected URL to `Apples` component is http://127.0.0.1:8000/my/app#/fruit/some-apples.
+* With path location strategy: http://127.0.0.1:8000/my/app/fruit/some-apples.
+* With hash location strategy: http://127.0.0.1:8000/my/app#/fruit/some-apples.
 
 # Result
+
+The experiment is conduct with the following step:
+
+1. Run `do-test.sh` in terminal. The script will build all experiments and start HTTP server for each experiment one-by-one.
+2. Open experiment page in browser.
+3. Switching to `Bicycle` component by clicking on `Bicycle` link.
+4. Switching to `Apples` component by clicking on `Apples` link.
+5. Record routed URL from address bar of browser.
+6. Record the asset image is successfully loaded for display or not.
+7. Open the routed URL in another browser or new browser tab. Record if the routed URL can be use in new browser session or not.
+8. Back to terminal. Press CTRL-C for next experiment (Go to step 2).
 
 ## Build method 1
 
