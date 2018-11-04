@@ -21,7 +21,7 @@ A simple HTTP server is implemented for simulating the deployment environment of
 * The host page (`index.html`) will be serving at http://127.0.0.1:8000/my/app/.
 * Other static files (`main.*.js`, `polyfills.*.js`, `asset/*`, ... etc.) will be serving at http://127.0.0.1:8000/static-content/my-app-s/data/ui-file/.
 
-The `base-href` path will be rewrite to `/static-content/my-app-s/data/ui-file/` by default. The rewritten behavior can be disable by `--no-rewrite` option.
+The server will rewrite the path of `base-href` tag to `/static-content/my-app-s/data/ui-file/` by default for convenient. The rewritten behavior can be disable by `--no-rewrite` option.
 
 With path location strategy, the expected URL to `Apples` component is http://127.0.0.1:8000/my/app/fruit/some-apples.
 
@@ -31,7 +31,7 @@ With hash location strategy, the expected URL to `Apples` component is http://12
 
 ## Build method 1
 
-The application is build with `ng build --prod` and `base-href` is rewritten to `/static-content/my-app-s/data/ui-file/` by the back-end.
+The application is built with `ng build --prod` and `base-href` is rewritten to `/static-content/my-app-s/data/ui-file/` by the back-end. (This is equivalent to build with `ng build --prod --base-href=/static-content/my-app-s/data/ui-file/` and serving with `base-href` rewritten disabled).
 
 | Branch                         | Location strategy  | w/ `APP_BASE_HREF` (set to `/my/app`)  | Routed URL for component   | Asset loaded ? | Revisit through Routed URL    |
 |--------------------------------|--------------------|----------------------------------------|----------------------------|----------------|--------------------------------|
@@ -46,13 +46,26 @@ The application is build with `ng build --prod` and `base-href` is rewritten to 
 * **note-2**: reject by server-side URL routing - no route for `/my/app/fruit/some-apples`.
 * **note-3**: reject by static content handler - file not found (`${static_folder}/`)
 
-Build with deploy related options of Angular CLI: `ng build --prod --base-href=/my/app/ --deploy-url=/static-content/my-app-s/data/ui-file/`
+## Build method 2
+
+The application is built with `ng build --prod --base-href=/my/app/ --deploy-url=/static-content/my-app-s/data/ui-file/`.
+
+The back-end `base-href` rewritten is disabled.
 
 | Branch                         | Location strategy  | w/ `APP_BASE_HREF` (set to `/my/app`)  | Routed URL for component   | Asset loaded ? | Revisit through Routed URL    |
 |--------------------------------|--------------------|----------------------------------------|----------------------------|----------------|--------------------------------|
-| master                         | Path               | No     | http://127.0.0.1:8001/static-content/my-app-s/data/ui-file/fruit/some-apples | Success | Failed (note-1) |
-| path-w-app-base-href           | Path               | Yes    | http://127.0.0.1:8002/my/app/fruit/some-apples | Success | Failed (note-2) |
-| hash-wo-app-base-href          | Hash               | No     | http://127.0.0.1:8003/static-content/my-app-s/data/ui-file/#/fruit/some-apples | Success | Failed (note-3) |
-| hash-w-app-base-href           | Hash               | Yes    | http://127.0.0.1:8004/static-content/my-app-s/data/ui-file/#/my/app/fruit/some-apples   | Success | Failed (note-3) |
-| proposehash-wo-app-base-href   | Hash (modified)    | No     | http://127.0.0.1:8005/static-content/my-app-s/data/ui-file/#/fruit/some-apples          | Success | Failed (note-3) |
-| proposehash-w-app-base-href    | Hash (modified)    | Yes    | http://127.0.0.1:8000/my/app#/fruit/some-apples | Success | Success |
+| master                         | Path               | No     | http://127.0.0.1:8007/my/app/fruit/some-apples | Failed (note-4) | Failed (note-5) |
+| path-w-app-base-href           | Path               | Yes    | http://127.0.0.1:8008/my/app/fruit/some-apples | Failed (note-6) | Failed (note-5) |
+| hash-wo-app-base-href          | Hash               | No     | http://127.0.0.1:8009/my/app/#/fruit/some-apples | Failed (note-7) | Success (note-8) |
+| hash-w-app-base-href           | Hash               | Yes    | http://127.0.0.1:8010/my/app/#/my/app/fruit/some-apples | Failed (note-9) | Success (note-8) |
+| proposehash-wo-app-base-href   | Hash (modified)    | No     | http://127.0.0.1:8011/my/app/#/fruit/some-apples | Failed (note-10) | Success (note-8) |
+| proposehash-w-app-base-href    | Hash (modified)    | Yes    | http://127.0.0.1:8012/my/app#/fruit/some-apples | Failed (note-11) | Success (note-8) |
+
+* **note-4**: attempt to load asset through http://127.0.0.1:8007/my/app/assets/in-asset/apples.jpg and rejected by server-side URL routing.
+* **note-5**: reject by server-side URL routing - no route for `/my/app/fruit/some-apples`.
+* **note-6**: as same as note-4 (http://127.0.0.1:8008/my/app/assets/in-asset/apples.jpg).
+* **note-7**: as same as note-4 (http://127.0.0.1:8009/my/app/assets/in-asset/apples.jpg).
+* **note-8**: asset failed to load.
+* **note-9**: as same as note-4 (http://127.0.0.1:8010/my/app/assets/in-asset/apples.jpg).
+* **note-10**: as same as note-4 (http://127.0.0.1:8011/my/app/assets/in-asset/apples.jpg).
+* **note-11**: as same as note-4 (http://127.0.0.1:8012/my/app/assets/in-asset/apples.jpg).
