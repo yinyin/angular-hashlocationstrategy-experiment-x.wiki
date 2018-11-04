@@ -16,7 +16,7 @@ Routing is implemented with the following combinations:
 | proposehash-wo-app-base-href   | Hash (modified)    | No     | Purposed HashLocationStrategy (w/o `APP_BASE_HREF`)  |
 | proposehash-w-app-base-href    | Hash (modified)    | Yes    | Purposed HashLocationStrategy (w/ `APP_BASE_HREF`)   |
 
-A simple HTTP server is implemented for simulating the deployment environment of web framework. The listening port can be specify by `--port` option. Assuming the server is started at http://127.0.0.1:8000/:
+A simple HTTP server (`httpdsim.py`) is implemented for simulating the deployment environment of web framework. The listening port can be specify by `--port` option. Assuming the server is started at http://127.0.0.1:8000/:
 
 * The host page (`index.html`) will be serving at http://127.0.0.1:8000/my/app/.
 * Other static files (`main.*.js`, `polyfills.*.js`, `asset/*`, ... etc.) will be serving at http://127.0.0.1:8000/static-content/my-app-s/data/ui-file/.
@@ -40,6 +40,12 @@ The experiment is conduct with the following step:
 6. Record the asset image is successfully loaded for display or not.
 7. Open the routed URL in another browser or new browser tab. Record if the routed URL can be use in new browser session or not.
 8. Back to terminal. Press CTRL-C for next experiment (Go to step 2).
+
+The run-time environment for generating the following result is:
+
+* Angular 7.0.2 (CLI 7.0.4)
+* Node.js 10.13.0
+* Python 2.7 (for HTTP server)
 
 ## Build method 1
 
