@@ -1,3 +1,15 @@
+# TL;DR
+
+This experiment is subject to explore the way to have host page (ie: `index.html`) and other static files (`main.*.js`, `polyfills.*.js`, `asset/*`, ... etc.) serving from different paths.
+
+The `experiments/` folder contains Angular projects with routing implemented with different combination of location strategy and `APP_BASE_HREF`.
+
+A simple HTTP server (`httpdsim.py`) is implemented to serving `index.html` and other static files in different paths (`/my/app` vs. `/static-content/my-app-s/data/ui-file/`). This script needs Python 2.7 to run.
+
+A bash script (`do-test.sh`) is written to build front-end bundles (ie: `ng build`) and serve with the HTTP server for each experiments.
+
+# The experiment
+
 The experiment project consists 2 components:
 
 * Apples - routing path: `fruit/some-apples`
@@ -53,11 +65,11 @@ The application is built with `ng build --prod` and `base-href` is rewritten to 
 
 | Branch                         | Location strategy  | w/ `APP_BASE_HREF` (set to `/my/app`)  | Routed URL for component   | Asset loaded ? | Revisit through Routed URL    |
 |--------------------------------|--------------------|----------------------------------------|----------------------------|----------------|--------------------------------|
-| master                         | Path               | No     | http://127.0.0.1:8001/static-content/my-app-s/data/ui-file/fruit/some-apples | Success | Failed (note-1) |
+| master                         | Path               | No     | http://127.0.0.1:8001/static-content/my-app-s/data/ui-file/fruit/some-apples (not meeting expected URL) | Success | Failed (note-1) |
 | path-w-app-base-href           | Path               | Yes    | http://127.0.0.1:8002/my/app/fruit/some-apples | Success | Failed (note-2) |
-| hash-wo-app-base-href          | Hash               | No     | http://127.0.0.1:8003/static-content/my-app-s/data/ui-file/#/fruit/some-apples | Success | Failed (note-3) |
-| hash-w-app-base-href           | Hash               | Yes    | http://127.0.0.1:8004/static-content/my-app-s/data/ui-file/#/my/app/fruit/some-apples   | Success | Failed (note-3) |
-| proposehash-wo-app-base-href   | Hash (modified)    | No     | http://127.0.0.1:8005/static-content/my-app-s/data/ui-file/#/fruit/some-apples          | Success | Failed (note-3) |
+| hash-wo-app-base-href          | Hash               | No     | http://127.0.0.1:8003/static-content/my-app-s/data/ui-file/#/fruit/some-apples (not meeting expected URL) | Success | Failed (note-3) |
+| hash-w-app-base-href           | Hash               | Yes    | http://127.0.0.1:8004/static-content/my-app-s/data/ui-file/#/my/app/fruit/some-apples (not meeting expected URL) | Success | Failed (note-3) |
+| proposehash-wo-app-base-href   | Hash (modified)    | No     | http://127.0.0.1:8005/static-content/my-app-s/data/ui-file/#/fruit/some-apples (not meeting expected URL) | Success | Failed (note-3) |
 | proposehash-w-app-base-href    | Hash (modified)    | Yes    | http://127.0.0.1:8000/my/app#/fruit/some-apples | Success | Success |
 
 * **note-1**: reject by static content handler - file not found (`${static_folder}/fruit/some-apples`)
@@ -75,7 +87,7 @@ The back-end `base-href` rewritten is disabled.
 | master                         | Path               | No     | http://127.0.0.1:8007/my/app/fruit/some-apples | Failed (note-4) | Failed (note-5) |
 | path-w-app-base-href           | Path               | Yes    | http://127.0.0.1:8008/my/app/fruit/some-apples | Failed (note-6) | Failed (note-5) |
 | hash-wo-app-base-href          | Hash               | No     | http://127.0.0.1:8009/my/app/#/fruit/some-apples | Failed (note-7) | Success (note-8) |
-| hash-w-app-base-href           | Hash               | Yes    | http://127.0.0.1:8010/my/app/#/my/app/fruit/some-apples | Failed (note-9) | Success (note-8) |
+| hash-w-app-base-href           | Hash               | Yes    | http://127.0.0.1:8010/my/app/#/my/app/fruit/some-apples (not meeting expected URL) | Failed (note-9) | Success (note-8) |
 | proposehash-wo-app-base-href   | Hash (modified)    | No     | http://127.0.0.1:8011/my/app/#/fruit/some-apples | Failed (note-10) | Success (note-8) |
 | proposehash-w-app-base-href    | Hash (modified)    | Yes    | http://127.0.0.1:8012/my/app#/fruit/some-apples | Failed (note-11) | Success (note-8) |
 
